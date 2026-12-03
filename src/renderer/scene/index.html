@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost">
 <title>DeskPals</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; -webkit-user-select: none; }
@@ -16,6 +16,7 @@
 </head>
 <body>
 <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../lib/bridge.js"></script>
 <script src="../../shared/keymap.js"></script>
 <script src="../../shared/layout.js"></script>
 <script src="../lib/draw.js"></script>

@@ -68,23 +68,30 @@ DeskPals 是一个开源的键鼠同步桌宠，住在你的 macOS 或 Windows �
 
 ## 隐私
 
-键鼠事件只在本机驱动动画。DeskPals 不保存按键记录，不读取剪贴板和输入法里的文字，也不联网上传任何东西。整个程序的源码都在这个仓库里，可以自己检查：键鼠监听在 [`src/main/input.js`](src/main/input.js)。
+键鼠事件只在本机驱动动画。DeskPals 不保存按键记录，不读取剪贴板和输入法里的文字，也不联网上传任何东西。整个程序的源码都在这个仓库里，可以自己检查：键鼠监听在 [`src-tauri/src/input_macos.rs`](src-tauri/src/input_macos.rs) 和 [`src-tauri/src/input_windows.rs`](src-tauri/src/input_windows.rs)，只读不拦，只看“按了哪个键、点了哪个鼠标键”。
 
 macOS 在密码框里输入时，系统会屏蔽所有键盘监听，所以 DeskPals 收不到密码。
 
 ## 开发
 
-需要 Node.js 18 或更新的版本。
+DeskPals 用 [Tauri](https://tauri.app) 做外壳：画面是网页（SVG + JS），主程序用 Rust 写，直接用系统自带的网页引擎，所以安装包很小。
+
+需要 Node.js 18 或更新的版本，和 [Rust](https://www.rust-lang.org/zh-CN/tools/install)（`rustup` 或 `brew install rust` 都行）。Windows 上还要装 Visual Studio 的「C++ 生成工具」。
 
 ```bash
 npm install        # 安装依赖
-npm start          # 运行（macOS 会请求「辅助功能」权限，开发时授权给 Electron）
-npm run gallery    # 把所有内置角色画成 docs/images/gallery.png，检查画得对不对
-npm run scene      # 把演示场景画成 docs/images/scene.png
-npm run acts       # 把性格和动作（偷吃、围观、睡觉、舔爪……）画成 docs/images/acts.png
+npm start          # 运行开发版（第一次要编译几分钟）
+npm run dist:mac   # 在本机打包 Mac 安装包，输出在 src-tauri/target/release/bundle/dmg/
+npm run dist:win   # 打包 Windows 安装包（在 Windows 上运行）
+```
+
+开发时用 Electron 把页面渲染成图片，检查角色画得对不对（Electron 只在这里用，不进安装包）：
+
+```bash
+npm run gallery    # 所有内置角色 → docs/images/gallery.png
+npm run scene      # 演示场景 → docs/images/scene.png
+npm run acts       # 性格和动作（偷吃、围观、睡觉、舔爪……）→ docs/images/acts.png
 npm run icons      # 重新生成应用图标和菜单栏图标
-npm run dist:mac   # 在本机打包 Mac 安装包，输出在 dist/
-npm run dist:win   # 打包 Windows 安装包（最好在 Windows 上运行）
 ```
 
 国内网络装依赖慢的话：
@@ -96,14 +103,16 @@ ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ npm install --registry=h
 ### 代码结构
 
 ```
+src-tauri/                主程序（Rust）
+├── src/main.rs           桌宠窗口、菜单栏图标和菜单、设置窗口、鼠标位置
+├── src/input_macos.rs    macOS 全局键鼠监听（只读的 CGEventTap，需要辅助功能权限）
+├── src/input_windows.rs  Windows 全局键鼠监听（低级键盘/鼠标钩子）
+├── src/keys.rs           按键码 → 键名，左爪还是右爪
+├── src/config.rs         设置读写
+└── tauri.conf.json       打包设置
 src/
-├── main/                 主进程
-│   ├── main.js           桌宠窗口、托盘菜单、设置窗口
-│   ├── input.js          全局键鼠监听（uiohook-napi）
-│   ├── config.js         设置读写
-│   ├── preload.js        页面能调用的接口
-│   └── snapshot.js       开发用：把页面渲染成 PNG
 ├── renderer/
+│   ├── lib/bridge.js     页面能调用的接口（window.deskpals）
 │   ├── lib/draw.js       角色绘制：所有物种的头、身体、尾巴，和按「姿势」动起来的骨架
 │   ├── lib/behavior.js   性格和行为：每个角色自己决定发呆、睡觉、偷吃、围观……
 │   ├── lib/fx.js         头顶的小表情（! ? ♪ ❤ z）、汗滴、口水、饼干渣
@@ -111,7 +120,8 @@ src/
 │   ├── lib/presets.js    内置角色（加新品种改这里）
 │   ├── scene/            桌宠画面
 │   └── settings/         设置窗口
-└── shared/               主进程和页面共用的键位表、尺寸
+└── shared/               键位表、尺寸（改了的话，src-tauri/src/keys.rs 和 main.rs 里对应的常量也要改）
+tools/snapshot.js         开发用：把页面渲染成 PNG
 ```
 
 ### 加一个新的内置品种
@@ -126,11 +136,11 @@ src/
 
 ## 发布新版本
 
-1. 改 `package.json` 里的 `version`，比如 `0.2.0`。
+1. 改 `package.json` 和 `src-tauri/Cargo.toml` 里的 `version`，比如 `0.3.0`。
 2. 提交后打标签并推送：
 
    ```bash
-   git tag v0.2.0
+   git tag v0.3.0
    git push origin main --tags
    ```
 

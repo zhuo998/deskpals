@@ -1,15 +1,15 @@
-// 开发工具：不显示窗口，把页面渲染成 PNG。
+// 开发工具：不显示窗口，用 Electron 把页面渲染成 PNG（只在开发时用，不随应用发布）。
 //   npm run gallery            → docs/images/gallery.png（所有内置角色）
 //   npm run icons              → build/icon.png 和菜单栏图标
 //   npm run acts               → docs/images/acts.png（性格和动作：偷吃、围观、睡觉、舔爪……）
 //   设了 SNAPSHOT_LOG=文件 时，把页面里的报错写进这个文件
-//   electron . --snapshot=gallery --out=/某处/图.png
+//   electron tools/snapshot.js --snapshot=gallery --out=/某处/图.png
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-const ROOT = path.join(__dirname, '..', '..');
-const RENDERER = path.join(__dirname, '..', 'renderer');
+const ROOT = path.join(__dirname, '..');
+const RENDERER = path.join(ROOT, 'src', 'renderer');
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function capture(file, width, height, outPath, query, resizeTo, reuse) {
@@ -57,7 +57,7 @@ async function run(kind, argv) {
       const file = path.join(RENDERER, 'gallery', 'acts.html');
       await capture(file, 1320, 'auto', out || path.join(ROOT, 'docs', 'images', 'acts.png'));
     } else if (kind === 'scene') {
-      // 没有 preload，场景会进入演示模式（4 个陪伴角色 + 模拟打字）
+      // 没有 Tauri，场景会进入演示模式（4 个陪伴角色 + 模拟打字）
       const file = path.join(RENDERER, 'scene', 'index.html');
       await capture(file, 674, 270, out || path.join(ROOT, 'docs', 'images', 'scene.png'));
     } else if (kind === 'icons') {
@@ -78,4 +78,5 @@ async function run(kind, argv) {
   app.quit();
 }
 
-module.exports = { run };
+const kindArg = process.argv.find((a) => a.startsWith('--snapshot='));
+run(kindArg ? kindArg.split('=')[1] : 'gallery', process.argv);

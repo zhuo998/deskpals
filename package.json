@@ -1,9 +1,8 @@
 {
   "name": "deskpals",
   "productName": "DeskPals",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "键鼠同步桌宠：猫、狗、仓鼠，还有你的家人，陪你一起敲键盘。",
-  "main": "src/main/main.js",
   "license": "MIT",
   "homepage": "https://github.com/zhuo998/deskpals",
   "repository": {
@@ -15,90 +14,19 @@
   },
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "gallery": "electron . --snapshot=gallery",
-    "acts": "electron . --snapshot=acts",
-    "icons": "electron . --snapshot=icons",
-    "dist": "electron-builder",
-    "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win",
-    "scene": "electron . --snapshot=scene"
-  },
-  "dependencies": {
-    "uiohook-napi": "^1.5.5"
+    "start": "tauri dev",
+    "dist": "tauri build",
+    "dist:mac": "tauri build --bundles dmg",
+    "dist:win": "tauri build --bundles nsis",
+    "tauri": "tauri",
+    "gallery": "electron tools/snapshot.js --snapshot=gallery",
+    "acts": "electron tools/snapshot.js --snapshot=acts",
+    "scene": "electron tools/snapshot.js --snapshot=scene",
+    "icons": "electron tools/snapshot.js --snapshot=icons && tauri icon build/icon.png"
   },
   "devDependencies": {
-    "electron": "^39.8.10",
-    "electron-builder": "^26.18.0"
+    "@tauri-apps/cli": "^2",
+    "electron": "^39.8.10"
   },
-  "author": "DeskPals contributors",
-  "build": {
-    "appId": "io.github.deskpals.app",
-    "productName": "DeskPals",
-    "copyright": "Copyright © 2026 DeskPals contributors",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "src/**/*",
-      "!src/renderer/gallery/**",
-      "package.json"
-    ],
-    "asarUnpack": [
-      "node_modules/uiohook-napi/**"
-    ],
-    "npmRebuild": false,
-    "afterPack": "build/adhoc-sign.js",
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
-      ],
-      "category": "public.app-category.entertainment",
-      "identity": null,
-      "hardenedRuntime": false,
-      "artifactName": "DeskPals-${version}-macOS-${arch}.${ext}",
-      "extendInfo": {
-        "LSUIElement": true
-      }
-    },
-    "dmg": {
-      "title": "DeskPals ${version}",
-      "contents": [
-        {
-          "x": 140,
-          "y": 190
-        },
-        {
-          "x": 400,
-          "y": 190,
-          "type": "link",
-          "path": "/Applications"
-        }
-      ]
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "DeskPals-${version}-Windows-x64-setup.${ext}"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "runAfterFinish": true
-    }
-  }
+  "author": "DeskPals contributors"
 }

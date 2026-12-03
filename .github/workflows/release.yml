@@ -1,4 +1,4 @@
-# 打标签（例如 v0.1.0）推到 GitHub 后，自动打包 Mac 和 Windows 安装包，并发布到 Releases。
+# 打标签（例如 v0.3.0）推到 GitHub 后，自动打包 Mac（Apple 芯片 / Intel）和 Windows 安装包，并发布到 Releases。
 # 也可以在 GitHub 的 Actions 页面手动运行，只打包不发布（安装包在运行结果的 Artifacts 里）。
 name: 打包发布
 
@@ -17,24 +17,51 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            target: --mac
+            target: aarch64-apple-darwin
+            bundle: dmg
+            name: macOS-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bundle: dmg
+            name: macOS-x64
           - os: windows-latest
-            target: --win
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            name: Windows-x64
     runs-on: ${{ matrix.os }}
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1' # Electron 只给开发截图用，打包不需要
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
       - run: npm ci
-      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+      - name: 按平台给安装包改名
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT=src-tauri/target/${{ matrix.target }}/release/bundle
+          mkdir -p installers
+          if [ "${{ matrix.bundle }}" = "dmg" ]; then
+            cp "$OUT"/dmg/*.dmg "installers/DeskPals-$VERSION-${{ matrix.name }}.dmg"
+          else
+            cp "$OUT"/nsis/*.exe "installers/DeskPals-$VERSION-${{ matrix.name }}-setup.exe"
+          fi
+          ls -la installers
       - uses: actions/upload-artifact@v4
         with:
-          name: installers-${{ matrix.os }}
-          path: |
-            dist/*.dmg
-            dist/*.exe
+          name: installers-${{ matrix.name }}
+          path: installers/*
           if-no-files-found: error
 
   release:
@@ -44,9 +71,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          path: installers
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: installers/*
           generate_release_notes: true

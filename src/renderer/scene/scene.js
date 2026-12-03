@@ -13,7 +13,7 @@
       status: { platform: 'darwin', permission: 'granted' }
     }),
     onConfig() {}, onStatus() {}, onInput() {},
-    setIgnoreMouse() {}, resizeScene() {}, drag() {}, showMenu() {}, openSettings() {}, openPermission() {}
+    setIgnoreMouse() {}, resizeScene() {}, startDrag() {}, showMenu() {}, openSettings() {}, openPermission() {}
   };
 
   let cfg = null;
@@ -151,7 +151,8 @@
     } else if (ev.t === 'mouse') {
       world.kb.setMouse(clamp(ev.nx, -1, 1), clamp(ev.ny, -1, 1));
       world.lastMouse = t;
-      world.cursor = { x: ev.x, y: ev.y };
+      // rx/ry：相对本窗口的位置（Tauri 版）；x/y：屏幕坐标（截图演示用）
+      world.cursor = ev.rx !== undefined ? { rx: ev.rx, ry: ev.ry } : { x: ev.x, y: ev.y };
     } else if (ev.t === 'click') {
       world.kb.click(ev.button, t);
       world.lastMouse = t;
@@ -166,8 +167,8 @@
     const c = world.cursor;
     if (!c) return null;
     const scale = cfg.scale || 1;
-    const lx = (c.x - window.screenX) / scale;
-    const ly = (c.y - window.screenY) / scale - L.TOP;
+    const lx = (c.rx !== undefined ? c.rx : c.x - window.screenX) / scale;
+    const ly = (c.ry !== undefined ? c.ry : c.y - window.screenY) / scale - L.TOP;
     const dx = lx - sx;
     const dy = ly - sy;
     const d = Math.max(60, Math.hypot(dx, dy));
@@ -285,6 +286,7 @@
   }
 
   // ---------- 鼠标交互：点穿透、拖动、摸摸、右键菜单 ----------
+  // 窗口平时是点穿的（鼠标直接点到下面的桌面）。鼠标移到角色身上时关掉点穿，才能摸、拖、右键。
   let ignoring = true;
   let down = null;
   function setIgnore(v) {
@@ -292,31 +294,38 @@
     ignoring = v;
     api.setIgnoreMouse(v);
   }
+  function hitAt(target) {
+    const hit = target && target.closest && target.closest('.hit');
+    if (!hit || (hit.dataset.role === 'bubble' && status.permission === 'granted')) return null;
+    return hit;
+  }
+  // 点穿时页面收不到鼠标事件：主程序报来鼠标相对窗口的位置，在这里判断指着谁
+  function onPointer(p) {
+    if (!world) return;
+    if (!cfg.paused) onInput({ t: 'mouse', nx: p.nx, ny: p.ny, rx: p.rx, ry: p.ry });
+    if (ignoring && !down && hitAt(document.elementFromPoint(p.rx, p.ry))) setIgnore(false);
+  }
   window.addEventListener('mousemove', (e) => {
     if (down) {
-      if (!down.moved && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 3) {
-        down.moved = true;
-        document.body.classList.add('dragging');
+      if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 3) {
+        // 拖动交给系统：比页面自己挪窗口顺滑，松手后主程序记住位置
+        down = null;
+        api.startDrag();
       }
-      if (down.moved) api.drag('move', e.screenX, e.screenY);
       return;
     }
-    const hit = e.target && e.target.closest && e.target.closest('.hit');
-    setIgnore(!hit || (hit.dataset.role === 'bubble' && status.permission === 'granted'));
+    setIgnore(!hitAt(e.target));
   });
   window.addEventListener('mouseleave', () => { if (!down) setIgnore(true); });
   svg.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const hit = e.target.closest('.hit');
     if (!hit) return;
-    down = { x: e.screenX, y: e.screenY, hit, moved: false };
-    api.drag('start', e.screenX, e.screenY);
+    down = { x: e.clientX, y: e.clientY, hit };
   });
   window.addEventListener('mouseup', () => {
     if (!down) return;
-    api.drag('end', 0, 0);
-    document.body.classList.remove('dragging');
-    if (!down.moved) onPet(down.hit);
+    onPet(down.hit);
     down = null;
   });
   svg.addEventListener('dblclick', (e) => {
@@ -373,6 +382,7 @@
       if (world) drawBubble();
     });
     api.onInput(onInput);
+    if (api.onPointer) api.onPointer(onPointer);
 
     if (DEMO) {
       // 截图预览：模拟按了几个键、鼠标在右边

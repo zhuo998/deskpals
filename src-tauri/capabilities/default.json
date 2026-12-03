@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "桌宠窗口和设置窗口能用的接口：只有事件监听和本应用自己的命令。",
+  "windows": ["scene", "settings"],
+  "permissions": ["core:default"]
+}
