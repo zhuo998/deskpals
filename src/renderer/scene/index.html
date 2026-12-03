@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>DeskPals</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; user-select: none; -webkit-user-select: none; }
+  svg#stage { display: block; width: 100%; height: 100%; }
+  .hit { cursor: grab; }
+  .dragging .hit { cursor: grabbing; }
+  .fx text { font: 700 11px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; paint-order: stroke; stroke: #fffaf1; stroke-width: 3px; stroke-linejoin: round; fill: #6b4f45; }
+  .bubble text { font: 600 9.5px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #5a463c; }
+  .bubble { cursor: pointer; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../../shared/keymap.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="../lib/draw.js"></script>
+<script src="../lib/keyboard.js"></script>
+<script src="../lib/presets.js"></script>
+<script src="../lib/behavior.js"></script>
+<script src="../lib/fx.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

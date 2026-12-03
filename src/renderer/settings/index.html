@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>DeskPals 设置</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<nav>
+  <div class="brand">DeskPals<small>桌伴</small></div>
+  <a href="#characters" data-tab="characters" class="active">角色</a>
+  <a href="#editor" data-tab="editor">新建角色</a>
+  <a href="#general" data-tab="general">通用</a>
+  <a href="#about" data-tab="about">关于</a>
+  <div class="nav-foot" id="perm-foot"></div>
+</nav>
+
+<main>
+  <!-- 角色 -->
+  <section id="tab-characters" class="tab active">
+    <header>
+      <div>
+        <h1>选角色</h1>
+        <p class="hint">一个坐在键盘前跟着你打字，最多 4 个坐在旁边陪你。</p>
+      </div>
+      <div class="actions">
+        <button id="btn-new" class="primary">＋ 新建角色</button>
+        <button id="btn-import">导入角色…</button>
+      </div>
+    </header>
+    <div class="lineup" id="lineup"></div>
+    <div id="groups"></div>
+  </section>
+
+  <!-- 编辑 -->
+  <section id="tab-editor" class="tab">
+    <header>
+      <div>
+        <h1 id="editor-title">新建角色</h1>
+        <p class="hint">把家人和宠物加进来：选物种、调颜色，或者上传一张照片当头。</p>
+      </div>
+      <div class="actions">
+        <button id="btn-cancel">取消</button>
+        <button id="btn-save" class="primary">保存</button>
+      </div>
+    </header>
+    <div class="editor">
+      <div class="preview-col">
+        <div class="preview-box"><svg id="pv-typist"></svg><span>坐键盘前</span></div>
+        <div class="preview-box small"><svg id="pv-comp"></svg><span>陪伴</span></div>
+      </div>
+      <div class="form-col">
+        <label class="row"><span>名字</span><input id="f-name" type="text" maxlength="12" placeholder="比如：老婆、大宝、旺财"></label>
+        <div class="row"><span>物种</span><div class="seg" id="f-species"></div></div>
+        <div class="row" id="f-traits-row"><span>性格</span><div class="traits-pick" id="f-traits"></div></div>
+        <div id="f-fields"></div>
+
+        <details id="photo-box" open>
+          <summary>用照片当头（大头贴）</summary>
+          <p class="hint">选一张正脸照片，拖动和缩放把脸放进圆圈。照片只存在这台电脑上。</p>
+          <div class="photo">
+            <canvas id="crop" width="220" height="220"></canvas>
+            <div class="photo-ctrl">
+              <label class="file-btn">选择照片…<input id="f-photo" type="file" accept="image/*"></label>
+              <label class="row tight"><span>缩放</span><input id="f-zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+              <button id="btn-photo-clear">去掉照片</button>
+            </div>
+          </div>
+        </details>
+
+        <details id="sprite-box">
+          <summary>高级：图片角色包（AI 生成的整套动作图）</summary>
+          <p class="hint">用透明背景的 PNG。只放「待机」一张也能用，多放几张动作更生动。做法见项目里的《角色制作指南》。</p>
+          <div class="sprites" id="sprites"></div>
+          <label class="row tight"><span>大小</span><input id="f-sscale" type="range" min="0.5" max="1.6" step="0.01" value="1"></label>
+          <label class="row tight"><span>上下</span><input id="f-soffset" type="range" min="-60" max="60" step="1" value="0"></label>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 通用 -->
+  <section id="tab-general" class="tab">
+    <header><div><h1>通用</h1></div></header>
+    <div class="panel" id="perm-panel"></div>
+    <div class="panel">
+      <div class="row"><span>大小</span><div class="seg" id="g-scale"></div></div>
+      <label class="row check"><input type="checkbox" id="g-labels"> 按键时在键盘上方显示键名</label>
+      <label class="row check"><input type="checkbox" id="g-privacy"> 隐私模式：不显示键名，按键位置随机（共享屏幕、直播时建议打开）</label>
+      <label class="row check"><input type="checkbox" id="g-paused"> 暂停键鼠同步</label>
+      <label class="row check"><input type="checkbox" id="g-login"> 开机自动启动</label>
+    </div>
+    <p class="hint">小技巧：按住角色可以拖到任意位置；双击打开设置；右键弹出菜单；点一下角色会冒爱心。</p>
+  </section>
+
+  <!-- 关于 -->
+  <section id="tab-about" class="tab">
+    <header><div><h1>关于 DeskPals</h1></div></header>
+    <div class="panel about">
+      <p><b>DeskPals 桌伴</b> <span id="version"></span></p>
+      <p>一个开源的键鼠同步桌宠。你敲键盘，它跟着敲；你动鼠标，它跟着握。可以把家人和宠物都放上桌。</p>
+      <p><b>隐私：</b>键鼠事件只在本机驱动动画。不保存按键记录，不读取剪贴板和输入法文字，不联网上传任何内容。照片和自定义角色只存在本机设置文件里。</p>
+      <p><button id="btn-repo">在 GitHub 上查看源码</button></p>
+    </div>
+  </section>
+</main>
+
+<script src="../../shared/keymap.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="../lib/draw.js"></script>
+<script src="../lib/keyboard.js"></script>
+<script src="../lib/presets.js"></script>
+<script src="../lib/behavior.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

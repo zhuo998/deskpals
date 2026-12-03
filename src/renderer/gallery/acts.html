@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>DeskPals 动作表</title>
+<style>
+  body { margin: 0; padding: 24px; background: #f6f1e8; font: 14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #4a3b33; }
+  h2 { margin: 8px 0 12px; font-size: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; align-items: flex-end; }
+  .card { background: #fffaf3; border-radius: 14px; padding: 6px 6px 8px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card svg { height: 170px; display: block; }
+  .card.wide svg { height: 200px; }
+  .card .who { color: #a08670; font-size: 12px; }
+  .card.miss { outline: 2px solid #e66; }
+  .fx text { font: 700 11px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; paint-order: stroke; stroke: #fffaf1; stroke-width: 3px; stroke-linejoin: round; fill: #6b4f45; }
+</style>
+</head>
+<body>
+<h2>偷吃零食（橘猫偷吃，狸花猫围观，英短蓝猫在睡觉看不见）</h2>
+<div class="row" id="story"></div>
+<h2>更多偷吃</h2>
+<div class="row" id="story2"></div>
+<h2>日常动作</h2>
+<div class="row" id="solo"></div>
+<script src="../../shared/keymap.js"></script>
+<script src="../../shared/layout.js"></script>
+<script src="../lib/draw.js"></script>
+<script src="../lib/keyboard.js"></script>
+<script src="../lib/presets.js"></script>
+<script src="../lib/behavior.js"></script>
+<script src="../lib/fx.js"></script>
+<script src="acts.js"></script>
+</body>
+</html>
