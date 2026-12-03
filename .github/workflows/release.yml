@@ -69,9 +69,13 @@ jobs:
       - name: 检查签名（macOS）
         if: runner.os == 'macOS'
         run: |
-          APP=src-tauri/target/${{ matrix.target }}/release/bundle/macos/DeskPals.app
-          codesign --verify --deep --strict "$APP"
-          REQ=$(codesign -d -r- "$APP" 2>&1 | tail -1)
+          # 检查 dmg 里的应用，也就是用户装的那份
+          DMG=$(ls src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg)
+          MNT=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" > /dev/null
+          codesign --verify --deep --strict "$MNT/DeskPals.app"
+          REQ=$(codesign -d -r- "$MNT/DeskPals.app" 2>&1 | tail -1)
+          hdiutil detach "$MNT" -quiet
           echo "$REQ"
           if [ -n "$APPLE_SIGNING_IDENTITY" ] && ! echo "$REQ" | grep -q 'certificate root'; then
             echo "::error::配置了签名证书，但安装包没有用上"; exit 1
