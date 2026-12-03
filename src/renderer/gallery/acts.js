@@ -161,7 +161,7 @@
   story('⑦ 狸花猫：？东西呢', (B, t) => B[0].act && B[0].act.name === 'watch' && B[0].act.data.lostAt && t - B[0].act.data.lostAt > 0.9);
 
   card('story2', {
-    title: '你一停手，主角就偷吃', who: '橘猫在键盘前偷吃，金毛馋得流口水', typist: 'cat-orange', comps: ['dog-golden'], force: { 0: 'snack' }, seed: 5,
+    title: '你一停手，主角就偷吃', who: '奶牛猫在键盘前偷吃，金毛馋得流口水', typist: 'cat-tuxedo', comps: ['dog-golden'], force: { 0: 'snack' }, seed: 5,
     until: (B, t) => phase(B[0], 'eat', 0) && B[1].isWatching(B[0], t, 0.3) && ((t - B[0].act.data.pt) % 1.4) < 0.7
   });
   card('story2', {
@@ -169,7 +169,7 @@
     until: (B, t) => phase(B[0], 'eat', 0) && B[0].snack.bites >= 2 && ((t - B[0].act.data.pt) % 1.4) < 0.7
   });
   card('story2', {
-    title: '柴犬也想吃', who: '奶牛猫偷吃，柴犬吐舌头', comps: ['cat-tuxedo', 'dog-shiba'], force: { 0: 'snack' }, seed: 9,
+    title: '柴犬也想吃', who: '橘猫偷吃，柴犬吐舌头', comps: ['cat-orange', 'dog-shiba'], force: { 0: 'snack' }, seed: 9,
     until: (B, t) => phase(B[0], 'eat', 0) && B[1].isWatching(B[0], t, 0.4) && ((t - B[0].act.data.pt) % 1.4) < 0.7
   });
 

@@ -9,7 +9,7 @@
 
   const api = window.deskpals || {
     getConfig: async () => ({
-      config: { typist: 'cat-orange', companions: ['dog-shiba', 'cat-blue', 'hamster', 'human-girl'], scale: 1, showKeyLabels: true, privacyMode: false, customCharacters: [] },
+      config: { typist: 'cat-tuxedo', companions: ['dog-shiba', 'cat-orange', 'hamster', 'human-girl'], scale: 1, showKeyLabels: true, privacyMode: false, customCharacters: [] },
       status: { platform: 'darwin', permission: 'granted' }
     }),
     onConfig() {}, onStatus() {}, onInput() {},

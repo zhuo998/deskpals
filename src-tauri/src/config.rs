@@ -9,7 +9,7 @@ use std::sync::Mutex;
 
 pub fn defaults() -> Value {
     json!({
-        "typist": "cat-orange",
+        "typist": "cat-tuxedo",
         "companions": ["dog-shiba"],
         "scale": 1,
         "showKeyLabels": true,

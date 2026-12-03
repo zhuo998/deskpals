@@ -134,7 +134,7 @@
     if (!confirm(`删除「${def.name}」？`)) return;
     const custom = cfg.customCharacters.filter((c) => c.id !== def.id);
     const patch = { customCharacters: custom, companions: cfg.companions.filter((x) => x !== def.id) };
-    if (cfg.typist === def.id) patch.typist = 'cat-orange';
+    if (cfg.typist === def.id) patch.typist = 'cat-tuxedo';
     save(patch);
   }
   $('#btn-new').addEventListener('click', () => { startNew(); showTab('editor'); });

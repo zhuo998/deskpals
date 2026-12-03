@@ -2,10 +2,10 @@
 (function () {
   const svg = document.getElementById('icon');
   const kind = new URLSearchParams(location.search).get('kind') || 'app';
-  const cat = DP.PRESETS.find((c) => c.id === 'cat-orange');
+  const cat = DP.PRESETS.find((c) => c.id === 'cat-tuxedo');
 
   if (kind === 'app') {
-    // macOS 风格：圆角方块留边，暖色底，中间一只橘猫头，下面一排键帽
+    // macOS 风格：圆角方块留边，暖色底，中间一只奶牛猫头，下面一排键帽
     svg.setAttribute('viewBox', '0 0 1024 1024');
     svg.innerHTML = `
       <defs>
