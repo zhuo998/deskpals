@@ -1,6 +1,6 @@
 [package]
 name = "deskpals"
-version = "0.3.0"
+version = "0.3.1"
 description = "DeskPals 桌伴：跟着你敲键盘、动鼠标的桌宠"
 authors = ["DeskPals contributors"]
 license = "MIT"

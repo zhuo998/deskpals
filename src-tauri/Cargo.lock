@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "deskpals"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "core-foundation",
  "serde_json",
