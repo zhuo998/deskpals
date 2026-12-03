@@ -45,7 +45,37 @@ jobs:
           workspaces: src-tauri
           key: ${{ matrix.target }}
       - run: npm ci
+      - name: 导入签名证书（macOS）
+        if: runner.os == 'macOS'
+        env:
+          CERT_P12: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          # 每个版本都用同一张自签名证书签名：系统按「应用 ID + 证书」认 DeskPals，升级后辅助功能权限不用重新开。
+          # 没有配置证书（例如 fork 的仓库）时照旧临时签名，照样能用，只是每次升级要重新授权。
+          if [ -z "$CERT_P12" ]; then echo "没有签名证书，使用临时签名"; exit 0; fi
+          KC="$RUNNER_TEMP/deskpals-signing.keychain-db"
+          KP=$(openssl rand -hex 16)
+          printf %s "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$(printf %s "$CERT_PASSWORD" | tr -d '\r\n')" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "APPLE_SIGNING_IDENTITY=DeskPals Self-Signed" >> "$GITHUB_ENV"
       - run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
+      - name: 检查签名（macOS）
+        if: runner.os == 'macOS'
+        run: |
+          APP=src-tauri/target/${{ matrix.target }}/release/bundle/macos/DeskPals.app
+          codesign --verify --deep --strict "$APP"
+          REQ=$(codesign -d -r- "$APP" 2>&1 | tail -1)
+          echo "$REQ"
+          if [ -n "$APPLE_SIGNING_IDENTITY" ] && ! echo "$REQ" | grep -q 'certificate root'; then
+            echo "::error::配置了签名证书，但安装包没有用上"; exit 1
+          fi
       - name: 按平台给安装包改名
         shell: bash
         run: |

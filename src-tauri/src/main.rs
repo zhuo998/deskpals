@@ -453,6 +453,14 @@ async fn open_settings(app: AppHandle, tab: Option<String>) {
 
 #[tauri::command]
 fn open_permission(app: AppHandle) {
+    // 升级后，系统设置里可能还留着旧版的开关：看着是开的，对新版却不算数。
+    // 先清掉 DeskPals 自己的这条记录，列表里就会出现新的，打开即可。
+    #[cfg(target_os = "macos")]
+    if !input::has_permission() {
+        let _ = std::process::Command::new("/usr/bin/tccutil")
+            .args(["reset", "Accessibility", app.config().identifier.as_str()])
+            .status();
+    }
     input::request_permission();
     if cfg!(target_os = "macos") {
         let _ = app.opener().open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility", None::<&str>);
